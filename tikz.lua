@@ -25,6 +25,8 @@
 
 label = "TikZ export"
 
+category = "Basic"
+
 methods = {
    { label="Export to File", run=run },
    { label="Export to Text Object", run=run }
@@ -1346,10 +1348,10 @@ function export_stylesheet(sheets)
    write(indent .. "ipe stretch normal,\n")
    -- opacity
    for opacity,val in entries("opacity") do
-      opacity = string.gsub(opacity, "%%", "") -- strip %
+      opacity2 = string.gsub(opacity, "%%", "") -- strip %
       write(indent .. string.format(
                "ipe opacity %s/.style={opacity=%s},\n",
-               opacity, sround(val)))
+               opacity2, sround(val)))
    end
    write(indent .. "ipe opacity opaque,\n")
 
@@ -1535,13 +1537,13 @@ function run_file_dialog(model)
    local curname = params.filename or model.file_name or "Untitled.tex"
    local function extract_dir()
       local dir
-      if curname then dir = curname:match(prefs.dir_pattern) end
+      if curname then dir = curname:match(_G.dir_pattern) end
       if not dir then dir = prefs.save_as_directory end
       return dir
    end
    local function extract_name()
       local name
-      name = curname:match(prefs.basename_pattern)
+      name = curname:match(_G.basename_pattern)
       -- maybe there was no "/" in the file name
       if not name then name = curname end
       name = name:match("(.*)%.[^.]+$") .. ".tex"
@@ -1555,7 +1557,7 @@ function run_file_dialog(model)
       d:set("filename", extract_name())
    end
    local name = extract_name()
-   curname = extract_dir() .. prefs.fsep .. name
+   curname = extract_dir() .. "/" .. name
    d:add("label2", "label", {label="Output file"}, 6, 1)
    d:add("filename", "input", {}, 6, 2)
    d:set("filename", extract_name())
